@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ee">
 <meta name="robots" content="noindex, nofollow">
-<title>मदद — सीधे UPI से</title>
+<title>Beggar Hand — help goes straight to UPI</title>
 <style>
 :root{--bg:#f6f4ee;--card:#fff;--ink:#1c1c19;--ink-2:#5d5d55;--line:#e3ded2;--green:#0b7a4b;--green-soft:#e6f2ea;--warn:#8a3b12;--warnbg:#fdf0e7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2359,197 +2359,195 @@ var qrcode = function() {
 <script>
 (function(){
 "use strict";
-/* ===== सेटिंग — यहीं बदलो ===== */
+/* ===== CONFIG — edit here ===== */
 var CONFIG={
   fee:29,
   adminUpi:"PLACEHOLDER@upi",
-  adminName:"Madad",
+  adminName:"Beggar Hand",
   adminWhatsApp:"",
   profiles:"profiles.json"
 };
 /* ============================== */
 var app=document.getElementById("app"),toastEl=document.getElementById("toast");
-var draft=null,profiles=null,profilesErr=false;
+var draft=null,profiles=null;
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n;}
 function toast(m){toastEl.textContent=m;toastEl.className="toast on";setTimeout(function(){toastEl.className="toast";},1800);}
-function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("कॉपी हो गया");},fb);}else fb();function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("कॉपी हो गया");}catch(e){}document.body.removeChild(a);}}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copied");},fb);}else fb();function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copied");}catch(e){}document.body.removeChild(a);}}
 function upiSet(){return CONFIG.adminUpi&&CONFIG.adminUpi.indexOf("PLACEHOLDER")!==0&&CONFIG.adminUpi.indexOf("@")>0;}
 function payLink(upi,name,amount,note){var s="upi://pay?pa="+encodeURIComponent(upi)+"&pn="+encodeURIComponent(name||"")+"&cu=INR";if(amount)s+="&am="+amount;if(note)s+="&tn="+encodeURIComponent(note);return s;}
 function validUpi(u){return /^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z]{2,64}$/.test(u);}
-function qrInto(box,text){try{var q=qrcode(0,"M");q.addData(text);q.make();var img=document.createElement("img");img.alt="UPI QR";img.src=q.createDataURL(8,4);box.appendChild(img);}catch(e){box.appendChild(el("div","note","QR नहीं बन पाया। नीचे UPI ID कॉपी करके अपने UPI ऐप में डालो।"));}}
+function qrInto(box,text){try{var q=qrcode(0,"M");q.addData(text);q.make();var img=document.createElement("img");img.alt="UPI QR";img.src=q.createDataURL(8,4);box.appendChild(img);}catch(e){box.appendChild(el("div","note","Could not draw the QR. Copy the UPI ID below and paste it in a UPI app."));}}
 function head(){
- var tb=el("div","testbar","यह टेस्ट संस्करण है। अभी कोई पैसा नहीं लिया जाता। · Test version, no money is collected.");
- app.appendChild(tb);
- var t=el("div","top");var b=el("div","brand","मदद");b.onclick=function(){location.hash="";};t.appendChild(b);
- var h=el("button","small","मदद माँगो");h.style.border="0";h.style.background="none";h.style.color="var(--green)";h.style.fontWeight="600";
+ app.appendChild(el("div","testbar","Test version — no money is collected yet."));
+ var t=el("div","top");var b=el("div","brand","Beggar Hand");b.onclick=function(){location.hash="";};t.appendChild(b);
+ var h=el("button","small","Ask for help");h.style.border="0";h.style.background="none";h.style.color="var(--green)";h.style.fontWeight="600";
  h.onclick=function(){location.hash="#register";};t.appendChild(h);app.appendChild(t);
 }
 function loadProfiles(){
  if(profiles!==null)return Promise.resolve(profiles);
- return fetch(CONFIG.profiles+"?v="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){profiles=Array.isArray(j)?j:[];return profiles;}).catch(function(){profilesErr=true;profiles=[];return profiles;});
+ return fetch(CONFIG.profiles+"?v="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){profiles=Array.isArray(j)?j:[];return profiles;}).catch(function(){profiles=[];return profiles;});
 }
 function home(){
  app.textContent="";head();
  var c=el("div","card");
- c.appendChild(el("h1",null,"मदद सीधे उसके UPI में"));
- c.appendChild(el("p","lead","कोई कमीशन नहीं, कोई बीच वाला नहीं। पैसा सीधे उस व्यक्ति के UPI खाते में जाता है।"));
- var b=el("button","btn","मदद माँगो — ₹"+CONFIG.fee);b.onclick=function(){location.hash="#register";};c.appendChild(b);
+ c.appendChild(el("h1",null,"Help that goes straight to their UPI"));
+ c.appendChild(el("p","lead","No commission, no middleman. The money goes directly into that person's UPI account."));
+ var b=el("button","btn","Ask for help — ₹"+CONFIG.fee);b.onclick=function(){location.hash="#register";};c.appendChild(b);
  app.appendChild(c);
- var sec=el("div","card");sec.appendChild(el("h2",null,"इनकी मदद करो"));
- var list=el("div","plist");list.id="plist";list.appendChild(el("div","small","लोड हो रहा है…"));sec.appendChild(list);app.appendChild(sec);
+ var sec=el("div","card");sec.appendChild(el("h2",null,"Help someone"));sec.appendChild(el("p","small","Live people first."));
+ var list=el("div","plist");list.id="plist";list.appendChild(el("div","small","Loading…"));sec.appendChild(list);app.appendChild(sec);
  loadProfiles().then(function(ps){
   var l=document.getElementById("plist");if(!l)return;l.textContent="";
   var real=ps.filter(function(p){return p&&!p.example;});
   var onair=real.filter(function(p){return !!p.live;});
   var rest=real.filter(function(p){return !p.live;});
-  if(!real.length)l.appendChild(el("div","small","अभी कोई मंज़ूर प्रोफ़ाइल नहीं है।"));
+  if(!real.length)l.appendChild(el("div","small","No approved profiles yet."));
   function card(p){
    var a=document.createElement("a");a.className="pitem";a.href="#p/"+encodeURIComponent(p.id);
-   if(p.live){var bg=el("span","live","लाइव");a.appendChild(bg);}
+   if(p.live)a.appendChild(el("span","live","LIVE"));
    a.appendChild(el("b",null,p.name||""));
    a.appendChild(el("span",null,(p.city?p.city+" · ":"")+(p.need||"")));
    return a;
   }
-  if(onair.length){l.appendChild(el("div","small","अभी लाइव"));onair.forEach(function(p){l.appendChild(card(p));});}
+  if(onair.length){l.appendChild(el("div","small","Live now"));onair.forEach(function(p){l.appendChild(card(p));});}
   rest.forEach(function(p){l.appendChild(card(p));});
   var ex=ps.filter(function(p){return p&&p.example;});
   if(ex.length){
-   var box=el("div");box.style.marginTop="14px";box.appendChild(el("div","small","उदाहरण (असली प्रोफ़ाइल नहीं):"));
+   var box=el("div");box.style.marginTop="14px";box.appendChild(el("div","small","Example profile (not a real person):"));
    ex.forEach(function(p){
     var a=document.createElement("a");a.className="pitem";a.href="#p/"+encodeURIComponent(p.id);
-    if(p.live){var bg2=el("span","live","लाइव");a.appendChild(bg2);}
-   a.appendChild(el("b",null,p.name||""));a.appendChild(el("span",null,"यह सिर्फ़ उदाहरण है — कोई पैसा नहीं जाता"));box.appendChild(a);
+    if(p.live)a.appendChild(el("span","live","LIVE"));
+    a.appendChild(el("b",null,p.name||""));a.appendChild(el("span",null,"Example only — no money is sent"));box.appendChild(a);
    });
    l.appendChild(box);
   }
  });
- var k=el("button","btn ghost","कैसे काम करता है?");k.style.marginTop="14px";k.onclick=function(){location.hash="#kaise";};app.appendChild(k);
- app.appendChild(el("div","foot","कोई खाता नहीं, कोई पासवर्ड नहीं, कोई ऐप इंस्टॉल नहीं।"));
+ var k=el("button","btn ghost","How it works");k.style.marginTop="14px";k.onclick=function(){location.hash="#kaise";};app.appendChild(k);
+ app.appendChild(el("div","foot","No account, no password, nothing to install."));
 }
 function kaise(){
  app.textContent="";head();
- var c=el("div","card");c.appendChild(el("h1",null,"कैसे काम करता है"));
- ["1. प्रोफ़ाइल बनाओ — नाम, शहर, अपनी बात, और अपनी UPI ID।",
-  "2. ₹"+CONFIG.fee+" का भुगतान करो और उसका reference number डालो।",
-  "3. हम प्रोफ़ाइल देखकर मंज़ूर करते हैं, फिर तुम्हारा पेज बन जाता है।",
-  "4. अपना लिंक या QR उन लोगों को दो जो मदद करना चाहते हैं।",
-  "5. वे अपने UPI ऐप से सीधे तुम्हारे खाते में पैसे भेजते हैं। पैसा हमारे पास नहीं आता।"].forEach(function(t){c.appendChild(el("p",null,t));});
+ var c=el("div","card");c.appendChild(el("h1",null,"How it works"));
+ ["1. Make a profile — name, city, your story, and your own UPI ID.",
+  "2. Pay ₹"+CONFIG.fee+" and enter the reference number.",
+  "3. We look at the profile and approve it, then your page goes up.",
+  "4. Share your link or QR with people who want to help.",
+  "5. They send money from their UPI app straight into your account. The money never comes to us."].forEach(function(t){c.appendChild(el("p",null,t));});
  app.appendChild(c);
- var b=el("button","btn","प्रोफ़ाइल बनाओ");b.onclick=function(){location.hash="#register";};app.appendChild(b);
+ var b=el("button","btn","Make a profile");b.onclick=function(){location.hash="#register";};app.appendChild(b);
 }
 function register(){
  app.textContent="";head();
  var c=el("div","card");
- c.appendChild(el("h1",null,"अपनी प्रोफ़ाइल"));
- c.appendChild(el("p","lead","कोई ईमेल नहीं, कोई पासवर्ड नहीं।"));
+ c.appendChild(el("h1",null,"Your profile"));
+ c.appendChild(el("p","lead","No email, no password, no account."));
  function field(labelText,id,ph,value,area){
   var l=el("label",null,labelText);l.setAttribute("for",id);c.appendChild(l);
   var i=area?document.createElement("textarea"):document.createElement("input");
   i.id=id;i.placeholder=ph;i.value=value||"";i.autocomplete="off";c.appendChild(i);return i;
  }
- var n=field("तुम्हारा नाम","f-name","जैसे: सुनीता",draft?draft.name:"");
- var ci=field("शहर","f-city","जैसे: नागपुर",draft?draft.city:"");
- var w=field("अपनी बात लिखो — क्या चाहिए","f-need","जैसे: दो बच्चे हैं, खाना और दवा का खर्च नहीं उठता",draft?draft.need:"",true);
- var u=field("तुम्हारी UPI ID","f-upi","जैसे: sunita@okaxis",draft?draft.upi:"");
- c.appendChild(el("div","hint","UPI ID तुम्हारे GPay/PhonePe में 'UPI ID' के नीचे दिखती है।"));
- var lv=field("लाइव लिंक — YouTube या Facebook (वैकल्पिक)","f-live","https://youtube.com/live/…",draft?draft.live:"");
+ var n=field("Your name","f-name","e.g. Sunita",draft?draft.name:"");
+ var ci=field("City","f-city","e.g. Nagpur",draft?draft.city:"");
+ var w=field("Your story — what do you need","f-need","e.g. Two children, daily wage work, cannot cover food and medicine",draft?draft.need:"",true);
+ var u=field("Your own UPI ID","f-upi","e.g. sunita@okaxis",draft?draft.upi:"");
+ c.appendChild(el("div","hint","You will find your UPI ID under 'UPI ID' in GPay, PhonePe or Paytm."));
+ var lv=field("Live link — YouTube or Facebook (optional)","f-live","https://youtube.com/live/…",draft?draft.live:"");
  lv.inputMode="url";
- c.appendChild(el("div","hint","लाइव आते हो तो अपना YouTube या Facebook लाइव लिंक यहाँ डालो। लाइव नहीं आते तो खाली छोड़ दो।"));
- var co=field("देश","f-country","जैसे: भारत / India",draft?draft.country:"भारत");
- var cu=field("मुद्रा (3 अक्षर)","f-currency","जैसे: INR / USD / EUR",draft?draft.currency:"INR");
- c.appendChild(el("div","hint","पैसा अभी सिर्फ़ UPI से आ सकता है, और UPI सिर्फ़ भारत में चलता है। दूसरे देश से भी प्रोफ़ाइल बन सकती है।"));
- var ph=field("फ़ोन नंबर (वैकल्पिक)","f-phone","जैसे: 9876543210",draft?draft.phone:"");ph.inputMode="numeric";
+ c.appendChild(el("div","hint","If you go live, put your YouTube or Facebook live link here. Leave it empty if you do not."));
+ var co=field("Country","f-country","e.g. India",draft?draft.country:"India");
+ var cu=field("Currency (3 letters)","f-currency","e.g. INR / USD / EUR",draft?draft.currency:"INR");
+ c.appendChild(el("div","hint","Payment works only through UPI for now, and UPI only works inside India. Profiles from other countries can still be listed."));
+ var ph=field("Phone number (optional)","f-phone","e.g. 9876543210",draft?draft.phone:"");ph.inputMode="numeric";
  var err=el("div","err");c.appendChild(err);
- var btn=el("button","btn","आगे बढ़ो — ₹"+CONFIG.fee);
+ var btn=el("button","btn","Continue — ₹"+CONFIG.fee);
  btn.onclick=function(){
-  var p={name:n.value.trim(),city:ci.value.trim(),need:w.value.trim(),upi:u.value.trim(),phone:ph.value.trim(),live:lv.value.trim(),country:co.value.trim()||"भारत",currency:(cu.value.trim()||"INR").toUpperCase()};
+  var p={name:n.value.trim(),city:ci.value.trim(),need:w.value.trim(),upi:u.value.trim(),phone:ph.value.trim(),live:lv.value.trim(),country:co.value.trim()||"India",currency:(cu.value.trim()||"INR").toUpperCase()};
   function bad(m){err.textContent=m;err.style.display="block";}
-  if(!p.name)return bad("नाम भरो।");
-  if(!p.city)return bad("शहर भरो।");
-  if(!p.need)return bad("अपनी बात लिखो।");
-  if(!p.upi||!validUpi(p.upi))return bad("UPI ID सही नहीं लग रही। जैसे: sunita@okaxis");
-  if(p.live&&!/^https?:\/\//i.test(p.live))return bad("लाइव लिंक https:// से शुरू होना चाहिए।");
-  if(!/^[A-Z]{3}$/.test(p.currency))return bad("मुद्रा 3 अक्षरों में लिखो, जैसे INR।");
+  if(!p.name)return bad("Enter your name.");
+  if(!p.city)return bad("Enter your city.");
+  if(!p.need)return bad("Write your story.");
+  if(!p.upi||!validUpi(p.upi))return bad("That UPI ID does not look right. Example: sunita@okaxis");
+  if(p.live&&!/^https?:\/\//i.test(p.live))return bad("The live link must start with https://");
+  if(!/^[A-Z]{3}$/.test(p.currency))return bad("Currency must be 3 letters, e.g. INR.");
   draft=p;location.hash="#pay";
  };
  c.appendChild(btn);app.appendChild(c);
- app.appendChild(el("div","note","तुम्हारी जानकारी मंज़ूरी के बाद सार्वजनिक होगी। हम किसी को 'जाँचा हुआ' नहीं कहते।"));
+ app.appendChild(el("div","note","Your details go public only after approval. We do not call anyone verified."));
 }
 function pay(){
  if(!draft){location.hash="#register";return;}
  app.textContent="";head();
  var c=el("div","card");
- c.appendChild(el("h1",null,"₹"+CONFIG.fee+" का भुगतान"));
+ c.appendChild(el("h1",null,"Pay ₹"+CONFIG.fee));
  if(!upiSet()){
-  var wb=el("div","warnbox","भुगतान की UPI ID अभी सेट नहीं हुई है। इसलिए अभी भुगतान नहीं लिया जा सकता।");
-  c.appendChild(wb);
-  c.appendChild(el("p","lead","जब UPI ID सेट हो जाएगी, तब यहाँ QR दिखेगा और reference number डालकर प्रोफ़ाइल जमा होगी।"));
-  var bt=el("button","btn secondary","बिना भुगतान आगे बढ़ो (सिर्फ़ टेस्ट)");bt.onclick=function(){draft.ref="TEST";location.hash="#pending";};c.appendChild(bt);
-  var b0=el("button","btn ghost","वापस");b0.onclick=function(){location.hash="#register";};c.appendChild(b0);
+  c.appendChild(el("div","warnbox","The payment UPI ID is not set yet, so no payment can be taken right now."));
+  c.appendChild(el("p","lead","Once it is set, the QR appears here and the profile is submitted with the reference number."));
+  var bt=el("button","btn secondary","Continue without paying (test only)");bt.onclick=function(){draft.ref="TEST";location.hash="#pending";};c.appendChild(bt);
+  var b0=el("button","btn ghost","Back");b0.onclick=function(){location.hash="#register";};c.appendChild(b0);
   app.appendChild(c);return;
  }
- c.appendChild(el("p","lead","नीचे दिए QR को स्कैन करो या UPI ऐप खोलकर ₹"+CONFIG.fee+" भेजो।"));
- var q=el("div","qrbox");c.appendChild(q);qrInto(q,payLink(CONFIG.adminUpi,CONFIG.adminName,CONFIG.fee,"Madad profile"));
+ c.appendChild(el("p","lead","Scan the QR below, or open your UPI app and send ₹"+CONFIG.fee+"."));
+ var q=el("div","qrbox");c.appendChild(q);qrInto(q,payLink(CONFIG.adminUpi,CONFIG.adminName,CONFIG.fee,"Beggar Hand profile"));
  c.appendChild(el("div","upi",CONFIG.adminUpi));
- var payBtn=document.createElement("a");payBtn.className="btn";payBtn.textContent="UPI ऐप में खोलो";payBtn.href=payLink(CONFIG.adminUpi,CONFIG.adminName,CONFIG.fee,"Madad profile");payBtn.style.marginTop="12px";c.appendChild(payBtn);
+ var payBtn=document.createElement("a");payBtn.className="btn";payBtn.textContent="Open in UPI app";payBtn.href=payLink(CONFIG.adminUpi,CONFIG.adminName,CONFIG.fee,"Beggar Hand profile");payBtn.style.marginTop="12px";c.appendChild(payBtn);
  var r=el("div","row");r.style.marginTop="10px";
- var cb=el("button","btn ghost","UPI ID कॉपी");cb.onclick=function(){copy(CONFIG.adminUpi);};
- var sb=el("button","btn ghost","WhatsApp पर भेजो");sb.onclick=function(){
-  var txt="Madad प्रोफ़ाइल शुल्क ₹"+CONFIG.fee+" — UPI: "+CONFIG.adminUpi;
+ var cb=el("button","btn ghost","Copy UPI ID");cb.onclick=function(){copy(CONFIG.adminUpi);};
+ var sb=el("button","btn ghost","Send on WhatsApp");sb.onclick=function(){
+  var txt="Beggar Hand profile fee ₹"+CONFIG.fee+" — UPI: "+CONFIG.adminUpi;
   if(CONFIG.adminWhatsApp)window.open("https://wa.me/"+CONFIG.adminWhatsApp+"?text="+encodeURIComponent(txt),"_blank");
   else copy(txt);
  };
  r.appendChild(cb);r.appendChild(sb);c.appendChild(r);
- var l2=el("label",null,"भुगतान के बाद UPI ऐप में दिखा reference / UTR नंबर");c.appendChild(l2);
- var ref=document.createElement("input");ref.id="f-ref";ref.placeholder="जैसे: 4172xxxxxx";ref.inputMode="numeric";c.appendChild(ref);
- c.appendChild(el("div","hint","यह UPI ऐप में 'Transaction ID' या 'UTR' में दिखता है। 12 अंक का होता है।"));
+ c.appendChild(el("label",null,"Reference / UTR number shown in your UPI app"));
+ var ref=document.createElement("input");ref.id="f-ref";ref.placeholder="e.g. 4172xxxxxx";ref.inputMode="numeric";c.appendChild(ref);
+ c.appendChild(el("div","hint","This is the 'Transaction ID' or 'UTR' in your UPI app. It is usually 12 digits."));
  var err=el("div","err");c.appendChild(err);
- var btn=el("button","btn","प्रोफ़ाइल जमा करो");btn.style.marginTop="14px";
+ var btn=el("button","btn","Submit profile");btn.style.marginTop="14px";
  btn.onclick=function(){
   var v=ref.value.replace(/\s+/g,"");
-  if(v.length<6){err.textContent="reference नंबर पूरा डालो।";err.style.display="block";return;}
+  if(v.length<6){err.textContent="Enter the full reference number.";err.style.display="block";return;}
   draft.ref=v;location.hash="#pending";
  };
  c.appendChild(btn);app.appendChild(c);
- app.appendChild(el("div","note","पैसा सीधे हमारे UPI में आता है और सिर्फ़ प्रोफ़ाइल जाँच के लिए है। तुम्हारी मदद का पैसा हमारे पास नहीं आता।"));
+ app.appendChild(el("div","note","This fee goes to us and only covers checking the profile. Money people send to help you never comes to us."));
 }
 function pending(){
  if(!draft){location.hash="#register";return;}
  app.textContent="";head();
  var c=el("div","card");
- c.appendChild(el("h1",null,"तुम्हारी प्रोफ़ाइल जमा हो गई"));
- c.appendChild(el("p","lead","हम इसे देखकर मंज़ूर करेंगे। मंज़ूरी के बाद तुम्हारा पेज बन जाएगा।"));
+ c.appendChild(el("h1",null,"Your profile has been submitted"));
+ c.appendChild(el("p","lead","We will look at it and approve it. Once approved, your page goes up."));
  var kv=el("div");
  function row(k,v){var r=el("div","kv");r.appendChild(el("b",null,k));r.appendChild(el("span",null,v));kv.appendChild(r);}
- row("नाम",draft.name);row("शहर",draft.city);row("ज़रूरत",draft.need);row("UPI ID",draft.upi);
- row("देश",draft.country);row("मुद्रा",draft.currency);
- if(draft.live)row("लाइव लिंक",draft.live);
- if(draft.phone)row("फ़ोन",draft.phone);
- row("reference",draft.ref);
+ row("Name",draft.name);row("City",draft.city);row("Story",draft.need);row("UPI ID",draft.upi);
+ row("Country",draft.country);row("Currency",draft.currency);
+ if(draft.live)row("Live link",draft.live);
+ if(draft.phone)row("Phone",draft.phone);
+ row("Reference",draft.ref);
  c.appendChild(kv);
- var txt="Madad प्रोफ़ाइल जमा — नाम: "+draft.name+" | शहर: "+draft.city+" | ज़रूरत: "+draft.need+" | UPI: "+draft.upi+(draft.phone?" | फ़ोन: "+draft.phone:"")+(draft.live?" | लाइव: "+draft.live:"")+" | reference: "+draft.ref;
- var b=el("button","btn","जमा की पुष्टि भेजो");b.style.marginTop="14px";
+ var txt="Beggar Hand profile submitted — Name: "+draft.name+" | City: "+draft.city+" | Story: "+draft.need+" | UPI: "+draft.upi+" | Country: "+draft.country+" | Currency: "+draft.currency+(draft.phone?" | Phone: "+draft.phone:"")+(draft.live?" | Live: "+draft.live:"")+" | Reference: "+draft.ref;
+ var b=el("button","btn","Send confirmation");b.style.marginTop="14px";
  b.onclick=function(){
   if(CONFIG.adminWhatsApp)window.open("https://wa.me/"+CONFIG.adminWhatsApp+"?text="+encodeURIComponent(txt),"_blank");
   else copy(txt);
  };
  c.appendChild(b);
- var c2=el("button","btn ghost","जानकारी कॉपी करो");c2.onclick=function(){copy(txt);};c.appendChild(c2);
+ var c2=el("button","btn ghost","Copy these details");c2.onclick=function(){copy(txt);};c.appendChild(c2);
  app.appendChild(c);
- app.appendChild(el("div","note","अगर कुछ गलत भरा है तो वापस जाकर बदल सकते हो। मंज़ूरी में समय लग सकता है।"));
- var back=el("button","btn ghost","जानकारी बदलो");back.onclick=function(){location.hash="#register";};app.appendChild(back);
+ app.appendChild(el("div","note","If something is wrong, go back and change it. Approval can take a while."));
+ var back=el("button","btn ghost","Change details");back.onclick=function(){location.hash="#register";};app.appendChild(back);
 }
 function notFound(){
  app.textContent="";head();
  var c=el("div","card");
- c.appendChild(el("h1",null,"यह प्रोफ़ाइल नहीं मिली"));
- c.appendChild(el("p","lead","लिंक गलत है या प्रोफ़ाइल अभी मंज़ूर नहीं हुई है।"));
- var b=el("button","btn","घर चलो");b.onclick=function(){location.hash="";};c.appendChild(b);
+ c.appendChild(el("h1",null,"This profile was not found"));
+ c.appendChild(el("p","lead","The link is wrong, or the profile has not been approved yet."));
+ var b=el("button","btn","Go home");b.onclick=function(){location.hash="";};c.appendChild(b);
  app.appendChild(c);
 }
 function profile(id){
  app.textContent="";head();
- var c=el("div","card");c.appendChild(el("div","small","लोड हो रहा है…"));app.appendChild(c);
+ var c=el("div","card");c.appendChild(el("div","small","Loading…"));app.appendChild(c);
  loadProfiles().then(function(ps){
   var p=null;
   for(var i=0;i<ps.length;i++){if(ps[i]&&String(ps[i].id)===String(id)){p=ps[i];break;}}
@@ -2557,30 +2555,34 @@ function profile(id){
   if(!p){notFound();return;}
   var box=el("div","card");
   box.appendChild(el("h1",null,p.name||""));
-  if(p.country&&p.country!=="भारत"&&p.country.toLowerCase()!=="india"){
-   box.appendChild(el("div","note","यह प्रोफ़ाइल "+p.country+" से है। भुगतान अभी सिर्फ़ UPI से हो सकता है, और UPI सिर्फ़ भारतीय खातों में चलता है। भारत के बाहर से मदद भेजने का रास्ता अभी नहीं है।"));
+  if(p.country&&p.country!=="India"){
+   box.appendChild(el("div","note","This profile is from "+p.country+". Payment is UPI only for now, and UPI works only with Indian bank accounts. There is no route yet to send help from outside India."));
   }
-  if(p.city||p.need){var kv=el("div");if(p.city){var r1=el("div","kv");r1.appendChild(el("b",null,"शहर"));r1.appendChild(el("span",null,p.city));kv.appendChild(r1);}if(p.country){var r2=el("div","kv");r2.appendChild(el("b",null,"देश"));r2.appendChild(el("span",null,p.country));kv.appendChild(r2);}box.appendChild(kv);}
+  if(p.city||p.need||p.country){
+   var kv=el("div");
+   if(p.city){var r1=el("div","kv");r1.appendChild(el("b",null,"City"));r1.appendChild(el("span",null,p.city));kv.appendChild(r1);}
+   if(p.country){var r2=el("div","kv");r2.appendChild(el("b",null,"Country"));r2.appendChild(el("span",null,p.country));kv.appendChild(r2);}
+   box.appendChild(kv);
+  }
   if(p.need)box.appendChild(el("p",null,p.need));
   if(p.live){
-   var lvb=el("div");lvb.style.margin="6px 0 2px";lvb.appendChild(el("span","live","लाइव"));box.appendChild(lvb);
-   var lb=document.createElement("a");lb.className="btn secondary";lb.textContent="लाइव देखो";lb.href=p.live;lb.target="_blank";lb.rel="noopener";box.appendChild(lb);
-   box.appendChild(el("div","hint","लाइव है या नहीं यह हम नहीं जानते — लिंक खोलकर खुद देखो।"));
+   var lvb=el("div");lvb.style.margin="6px 0 2px";lvb.appendChild(el("span","live","LIVE"));box.appendChild(lvb);
+   var lb=document.createElement("a");lb.className="btn secondary";lb.textContent="Watch the live";lb.href=p.live;lb.target="_blank";lb.rel="noopener";box.appendChild(lb);
+   box.appendChild(el("div","hint","We do not know whether they are live right now. Open the link and see."));
   }
-
   if(p.example){
-   box.appendChild(el("div","note","यह सिर्फ़ उदाहरण है। इस पर कोई पैसा न भेजो।"));
+   box.appendChild(el("div","note","This is an example profile. Do not send money."));
   }else if(p.upi){
-   var q=el("div","qrbox");box.appendChild(q);qrInto(q,payLink(p.upi,p.name,0,"Madad"));
+   var q=el("div","qrbox");box.appendChild(q);qrInto(q,payLink(p.upi,p.name,0,"Beggar Hand"));
    box.appendChild(el("div","upi",p.upi));
-   var a=document.createElement("a");a.className="btn";a.textContent="UPI से पैसे भेजो";a.href=payLink(p.upi,p.name,0,"Madad");a.style.marginTop="12px";box.appendChild(a);
+   var a=document.createElement("a");a.className="btn";a.textContent="Send money by UPI";a.href=payLink(p.upi,p.name,0,"Beggar Hand");a.style.marginTop="12px";box.appendChild(a);
    var r=el("div","row");r.style.marginTop="10px";
-   var cb=el("button","btn ghost","UPI ID कॉपी");cb.onclick=function(){copy(p.upi);};
-   var sh=el("button","btn ghost","यह पेज भेजो");sh.onclick=function(){copy(location.href.split("#")[0]+"#p/"+encodeURIComponent(p.id));};
+   var cb=el("button","btn ghost","Copy UPI ID");cb.onclick=function(){copy(p.upi);};
+   var sh=el("button","btn ghost","Share this page");sh.onclick=function(){copy(location.href.split("#")[0]+"#p/"+encodeURIComponent(p.id));};
    r.appendChild(cb);r.appendChild(sh);box.appendChild(r);
   }
   app.appendChild(box);
-  app.appendChild(el("div","note","यह जानकारी उस व्यक्ति ने खुद भरी है। हमने इसे जाँचा नहीं है। पैसा सीधे उसके UPI में जाता है, हमारे पास नहीं आता।"));
+  app.appendChild(el("div","note","This person wrote these details themselves. We have not checked them. The money goes straight to their UPI, never to us."));
  });
 }
 function route(){
