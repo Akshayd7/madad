@@ -49,6 +49,7 @@ textarea{resize:vertical;min-height:80px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1c1c19;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .live{display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:6px}
+.testbar{background:#3a2f18;color:#ffe9b8;font-size:13.5px;text-align:center;padding:7px 12px;border-radius:10px;margin-bottom:12px;line-height:1.4}
 .foot{text-align:center;font-size:13px;color:var(--ink-2);margin-top:18px}
 </style>
 </head>
@@ -2377,6 +2378,8 @@ function payLink(upi,name,amount,note){var s="upi://pay?pa="+encodeURIComponent(
 function validUpi(u){return /^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z]{2,64}$/.test(u);}
 function qrInto(box,text){try{var q=qrcode(0,"M");q.addData(text);q.make();var img=document.createElement("img");img.alt="UPI QR";img.src=q.createDataURL(8,4);box.appendChild(img);}catch(e){box.appendChild(el("div","note","QR नहीं बन पाया। नीचे UPI ID कॉपी करके अपने UPI ऐप में डालो।"));}}
 function head(){
+ var tb=el("div","testbar","यह टेस्ट संस्करण है। अभी कोई पैसा नहीं लिया जाता। · Test version, no money is collected.");
+ app.appendChild(tb);
  var t=el("div","top");var b=el("div","brand","मदद");b.onclick=function(){location.hash="";};t.appendChild(b);
  var h=el("button","small","मदद माँगो");h.style.border="0";h.style.background="none";h.style.color="var(--green)";h.style.fontWeight="600";
  h.onclick=function(){location.hash="#register";};t.appendChild(h);app.appendChild(t);
@@ -2452,17 +2455,21 @@ function register(){
  var lv=field("लाइव लिंक — YouTube या Facebook (वैकल्पिक)","f-live","https://youtube.com/live/…",draft?draft.live:"");
  lv.inputMode="url";
  c.appendChild(el("div","hint","लाइव आते हो तो अपना YouTube या Facebook लाइव लिंक यहाँ डालो। लाइव नहीं आते तो खाली छोड़ दो।"));
+ var co=field("देश","f-country","जैसे: भारत / India",draft?draft.country:"भारत");
+ var cu=field("मुद्रा (3 अक्षर)","f-currency","जैसे: INR / USD / EUR",draft?draft.currency:"INR");
+ c.appendChild(el("div","hint","पैसा अभी सिर्फ़ UPI से आ सकता है, और UPI सिर्फ़ भारत में चलता है। दूसरे देश से भी प्रोफ़ाइल बन सकती है।"));
  var ph=field("फ़ोन नंबर (वैकल्पिक)","f-phone","जैसे: 9876543210",draft?draft.phone:"");ph.inputMode="numeric";
  var err=el("div","err");c.appendChild(err);
  var btn=el("button","btn","आगे बढ़ो — ₹"+CONFIG.fee);
  btn.onclick=function(){
-  var p={name:n.value.trim(),city:ci.value.trim(),need:w.value.trim(),upi:u.value.trim(),phone:ph.value.trim(),live:lv.value.trim()};
+  var p={name:n.value.trim(),city:ci.value.trim(),need:w.value.trim(),upi:u.value.trim(),phone:ph.value.trim(),live:lv.value.trim(),country:co.value.trim()||"भारत",currency:(cu.value.trim()||"INR").toUpperCase()};
   function bad(m){err.textContent=m;err.style.display="block";}
   if(!p.name)return bad("नाम भरो।");
   if(!p.city)return bad("शहर भरो।");
   if(!p.need)return bad("अपनी बात लिखो।");
   if(!p.upi||!validUpi(p.upi))return bad("UPI ID सही नहीं लग रही। जैसे: sunita@okaxis");
   if(p.live&&!/^https?:\/\//i.test(p.live))return bad("लाइव लिंक https:// से शुरू होना चाहिए।");
+  if(!/^[A-Z]{3}$/.test(p.currency))return bad("मुद्रा 3 अक्षरों में लिखो, जैसे INR।");
   draft=p;location.hash="#pay";
  };
  c.appendChild(btn);app.appendChild(c);
@@ -2515,6 +2522,7 @@ function pending(){
  var kv=el("div");
  function row(k,v){var r=el("div","kv");r.appendChild(el("b",null,k));r.appendChild(el("span",null,v));kv.appendChild(r);}
  row("नाम",draft.name);row("शहर",draft.city);row("ज़रूरत",draft.need);row("UPI ID",draft.upi);
+ row("देश",draft.country);row("मुद्रा",draft.currency);
  if(draft.live)row("लाइव लिंक",draft.live);
  if(draft.phone)row("फ़ोन",draft.phone);
  row("reference",draft.ref);
@@ -2549,7 +2557,10 @@ function profile(id){
   if(!p){notFound();return;}
   var box=el("div","card");
   box.appendChild(el("h1",null,p.name||""));
-  if(p.city||p.need){var kv=el("div");if(p.city){var r1=el("div","kv");r1.appendChild(el("b",null,"शहर"));r1.appendChild(el("span",null,p.city));kv.appendChild(r1);}box.appendChild(kv);}
+  if(p.country&&p.country!=="भारत"&&p.country.toLowerCase()!=="india"){
+   box.appendChild(el("div","note","यह प्रोफ़ाइल "+p.country+" से है। भुगतान अभी सिर्फ़ UPI से हो सकता है, और UPI सिर्फ़ भारतीय खातों में चलता है। भारत के बाहर से मदद भेजने का रास्ता अभी नहीं है।"));
+  }
+  if(p.city||p.need){var kv=el("div");if(p.city){var r1=el("div","kv");r1.appendChild(el("b",null,"शहर"));r1.appendChild(el("span",null,p.city));kv.appendChild(r1);}if(p.country){var r2=el("div","kv");r2.appendChild(el("b",null,"देश"));r2.appendChild(el("span",null,p.country));kv.appendChild(r2);}box.appendChild(kv);}
   if(p.need)box.appendChild(el("p",null,p.need));
   if(p.live){
    var lvb=el("div");lvb.style.margin="6px 0 2px";lvb.appendChild(el("span","live","लाइव"));box.appendChild(lvb);
